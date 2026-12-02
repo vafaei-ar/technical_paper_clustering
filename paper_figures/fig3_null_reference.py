@@ -86,9 +86,9 @@ def _null_panel(fig, ax_c, ax_top, x0, y0, w, h, letter, cohort, subtitle, spec,
 
     # Stop reference markers below the text annotation band to avoid
     # drawing dashed lines through the reference-count note.
-    ax.plot([spec["mean"]] * 2, [0, ymax * 0.55], color=NULL_LINE,
+    ax.plot([spec["mean"]] * 2, [0, ymax * 0.40], color=NULL_LINE,
             ls=(0, (5, 3)), lw=1.8, zorder=4)
-    ax.plot([spec["observed"]] * 2, [0, ymax * 0.55], color=obs_color,
+    ax.plot([spec["observed"]] * 2, [0, ymax * 0.40], color=obs_color,
             ls=(0, (5, 3)), lw=2.0, zorder=5)
 
     # Place the stroke null label inside the plot, not left of the y-axis ticks.
