@@ -302,9 +302,9 @@ def _bin(frame, *aliases):
 
 
 STROKE_CLUSTERS = [
-    ("Lower-\ncomorbidity", _stroke_n[0], "blue"),
-    ("Renal-anemic", _stroke_n[1], "orange"),
-    ("Hyperglycemic", _stroke_n[2], "red"),
+    ("0: Lower-\ncomorbidity", _stroke_n[0], "blue"),
+    ("1: Renal-\nanemic", _stroke_n[1], "orange"),
+    ("2: Hyperglycemic", _stroke_n[2], "red"),
 ]
 
 STROKE_ROWS = [
@@ -332,9 +332,9 @@ STROKE_ROWS = [
 ]
 
 SEPSIS_CLUSTERS = [
-    ("S0: Neutrophil-\npredominant", _sepsis_n[0], "blue"),
-    ("S1: IG-high", _sepsis_n[1], "orange"),
-    ("S2: Eosinophil-\nlymphocyte", _sepsis_n[2], "red"),
+    ("0: Neutrophil-\npredominant", _sepsis_n[0], "blue"),
+    ("1: IG-high", _sepsis_n[1], "orange"),
+    ("2: Eosinophil-\nlymphocyte", _sepsis_n[2], "red"),
 ]
 
 SEPSIS_ROWS = [
