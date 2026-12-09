@@ -192,7 +192,7 @@ def panel_a(fig, ax):
 
     # ---- 3. candidate model grid
     x = xs[2]
-    yy = _card_header(ax, x, cy, cw, 3, "Candidate model grid", tw) + 0.04
+    yy = _card_header(ax, x, cy, cw, 3, "Primary model grid", tw) + 0.04
     minis = [
         ("Raw / PCA", "(2 spaces)",
          lambda a_, cx, cyy, s_: ico_scatter(a_, cx, cyy, s_, BLUE, 16, 3, 0.42)),
@@ -216,7 +216,7 @@ def panel_a(fig, ax):
 
     # ---- 4. initial candidate screening
     x = xs[3]
-    yy = _card_header(ax, x, cy, cw, 4, "Candidate screening", tw)
+    yy = _card_header(ax, x, cy, cw, 4, "Primary screening", tw)
     rows(x, yy + 0.10, [
         (ico_bars, "Separation and internal validity"),
         (ico_people, "Minimum cluster size (1% and n >= 30)"),
@@ -227,7 +227,7 @@ def panel_a(fig, ax):
     # ---- 5. repeated full-pipeline refit for the shortlist
     x = xs[4]
     yy = _card_header(ax, x, cy, cw, 5, "Full-refit stability", tw)
-    t1 = "80% subsamples; refit all preprocessing"
+    t1 = "80% samples; refit analysis preprocessing"
     t2 = "50 repeated subsamples"
     ssize = TEXT_SIZE["subsample_text"]
     h1 = text_height(t1, cw - 0.36, ssize, 1.3)
@@ -251,8 +251,9 @@ def panel_a(fig, ax):
     rows(x, yy + 0.10, [
         (ico_curve, "Gaussian-copula reference"),
         (ico_people, "Representation / cluster count"),
-        (ico_scale, "Balanced feature blocks"),
-        (ico_gear, "Redundant features"),
+        (ico_scale, "Weighting and redundancy"),
+        (ico_gear, "Preprocessing sensitivity"),
+        (ico_check_circle, "DBSCAN / HDBSCAN"),
     ], icon_color="#3C6E9F")
 
     # ---- 7. interpretation and outputs
