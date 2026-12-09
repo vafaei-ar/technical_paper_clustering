@@ -2,13 +2,16 @@
 Figure 5 -- Robustness differs across clustering specifications.
 
 Panel A: silhouette and full-refit ARI across k.
-Panel B: raw-feature vs PCA representation.
+Panel B: sensitivity to scaling.
 Panel C: balanced-block weighting.
 Panel D: WBC redundancy sensitivity in sepsis.
 """
 from __future__ import annotations
 
 import os
+from pathlib import Path
+import csv
+import math
 
 import numpy as np
 
@@ -176,6 +179,35 @@ def panel_a(fig, ax):
         lx += 2.55
 
 
+
+def scaling_items():
+    """Read actual preprocessing sensitivity output; fail if absent or mismatched."""
+    path = Path(os.environ.get(
+        "CLUSTRO_PREPROCESSING_CSV",
+        str(Path(__file__).resolve().parents[1] / "results/anthony_revision/preprocessing/preprocessing_sensitivity.csv"),
+    ))
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    values = {}
+    for row in rows:
+        key = (row["cohort"], row["variant"])
+        if key in values:
+            raise ValueError(f"Duplicate preprocessing result: {key}")
+        value = float(row["ari_vs_primary"])
+        if not math.isfinite(value) or not -1 <= value <= 1:
+            raise ValueError(f"Invalid ARI: {key}")
+        values[key] = value
+    for cohort in ("stroke", "sepsis"):
+        if values.get((cohort, "baseline")) != 1.0:
+            raise ValueError(f"Missing or invalid primary baseline for {cohort}")
+    return [
+        (label, values[(cohort, variant)], color)
+        for variant, desc in (("standard_scaling", "Standard"), ("no_scaling", "None"))
+        for cohort, color in (("stroke", BLUE), ("sepsis", ORANGE))
+        for label in (f"{desc}: {cohort}",)
+    ]
+
+
 def build(outdir="."):
     use_style()
     fig, ax = canvas(W, H)
@@ -187,13 +219,11 @@ def build(outdir="."):
     panel_b_x, panel_b_y = TEXT_POS["panel_b_origin"]
     _bar_panel(
         fig, ax, panel_b_x, panel_b_y, HALF, 4.60,
-        "B", "Representation sensitivity",
-        "Raw features vs. PCA give near-identical solutions",
-        "ARI vs. primary PCA $k$ = 3 solution",
-        [("Stroke", D.ARI_RAW_VS_PCA["Stroke"], BLUE),
-         ("Sepsis", D.ARI_RAW_VS_PCA["Sepsis"], ORANGE)],
-        note=("Minimal effect of representation",
-              "Raw features give nearly identical assignments in both cohorts."),
+        "B", "Scaling sensitivity",
+        "Standard scaling or no scaling changes assignments",
+        "ARI vs. primary robust-scaled solution",
+        scaling_items(),
+        ylabel_w=2.15,
     )
 
     panel_c_x, panel_c_y = TEXT_POS["panel_c_origin"]
