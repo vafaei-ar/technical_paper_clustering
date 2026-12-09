@@ -188,11 +188,11 @@ def panel_a(fig, ax):
     yy = _card_header(ax, x, cy, cw, 2, "Preprocessing and feature prep", tw)
     rows(x, yy + 0.10, [(ico_db, "Cleaning and harmonization"),
                         (ico_gear, "Feature engineering"),
-                        (ico_doc, "Standardization, missing data")])
+                        (ico_doc, "Imputation, clipping, scaling")])
 
     # ---- 3. candidate model grid
     x = xs[2]
-    yy = _card_header(ax, x, cy, cw, 3, "Candidate model grid", tw) + 0.04
+    yy = _card_header(ax, x, cy, cw, 3, "Primary model grid", tw) + 0.04
     minis = [
         ("Raw / PCA", "(2 spaces)",
          lambda a_, cx, cyy, s_: ico_scatter(a_, cx, cyy, s_, BLUE, 16, 3, 0.42)),
@@ -226,9 +226,9 @@ def panel_a(fig, ax):
 
     # ---- 5. repeated full-pipeline refit for the shortlist
     x = xs[4]
-    yy = _card_header(ax, x, cy, cw, 5, "Full-refit stability", tw)
-    t1 = "80% subsamples; refit all preprocessing"
-    t2 = "50 repeated subsamples"
+    yy = _card_header(ax, x, cy, cw, 5, "Resampling stability", tw)
+    t1 = "80% samples; refit preprocessing, PCA, clustering"
+    t2 = "50 refits; ARI and selected-model silhouette"
     ssize = TEXT_SIZE["subsample_text"]
     h1 = text_height(t1, cw - 0.36, ssize, 1.3)
     h2 = text_height(t2, cw - 0.36, ssize, 1.3)
@@ -245,21 +245,22 @@ def panel_a(fig, ax):
     para(ax, x + cw / 2, yy, t2, cw - 0.36, size=ssize, color=TEXT,
          ha="center", leading=1.3)
 
-    # ---- 6. reference and specification checks
+    # ---- 6. reference and specification checks, including density-based alternatives
     x = xs[5]
     yy = _card_header(ax, x, cy, cw, 6, "Reference and sensitivity checks", tw)
     rows(x, yy + 0.10, [
-        (ico_curve, "Gaussian-copula reference"),
+        (ico_curve, "Gaussian-copula references"),
+        (ico_gear, "Preprocessing choices"),
         (ico_people, "Representation / cluster count"),
-        (ico_scale, "Balanced feature blocks"),
-        (ico_gear, "Redundant features"),
+        (ico_scale, "Feature weighting / redundancy"),
+        (ico_check_circle, "DBSCAN / HDBSCAN"),
     ], icon_color="#3C6E9F")
 
     # ---- 7. interpretation and outputs
     x = xs[6]
     yy = _card_header(ax, x, cy, cw, 7, "Interpretation and outputs", tw)
-    items = ["Selected clustering solution", "Phenotype characterization",
-             "Robustness and sensitivity", "Reproducible code and outputs"]
+    items = ["Reported partition", "Descriptive cluster profiles",
+             "Robustness and limitations", "Reproducible code and outputs"]
     csize = TEXT_SIZE["checklist"]
     ico_doc_bars(ax, x + cw / 2, yy + 0.42, 0.72, "#3C6E9F")
     yy += 0.90
@@ -523,7 +524,7 @@ def build(outdir="."):
     import matplotlib as mpl
     mpl.rcParams["pdf.fonttype"] = 42
     mpl.rcParams["ps.fonttype"] = 42
-    # Co-author revision: Figure 1 shows the executed end-to-end workflow only.
+    # Figure 1 shows the executed end-to-end workflow only.
     # Remove the untested "naive" comparison and duplicated decision matrix.
     # Those conceptual diagnostics are discussed in the text and Figure 3.
     fig_h = TEXT_POS["panel_a_origin"][1] + 4.90 + 0.30
