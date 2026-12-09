@@ -258,7 +258,15 @@ def density(frame, cfg, cohort, base):
                                   reason=str(exc), eligible=False))
             continue
         metrics = density_metrics(z, lab)
-        grid_rows.append(dict(**row, **params, **metrics, **compare_noise(primary, lab), status="ok"))
+        assigned = lab >= 0
+        k_primary_assigned = len(np.unique(primary[assigned]))
+        primary_same_patients = (
+            float(silhouette_score(z[assigned], primary[assigned]))
+            if 2 <= k_primary_assigned < assigned.sum() else None
+        )
+        grid_rows.append(dict(**row, **params, **metrics, **compare_noise(primary, lab),
+                              primary_silhouette_same_patients=primary_same_patients,
+                              status="ok"))
         if metrics["eligible"]:
             eligible.append((i, spec, lab, metrics))
         print(f"{cohort} density grid {i+1}/13", flush=True)
