@@ -260,7 +260,7 @@ def build(outdir="."):
         "D", "WBC redundancy sensitivity in sepsis",
         "Sepsis is sensitive to WBC feature coding",
         "ARI vs. primary sepsis solution ($k$ = 3)",
-        [(k, v, ORANGE) for k, v in D.ARI_WBC_REDUNDANCY.items()],
+        [(k.replace("WBC ", ""), v, ORANGE) for k, v in D.ARI_WBC_REDUNDANCY.items()],
         note=("Sepsis depends on WBC specification",
               "Dropping WBC counts or percentages substantially changes the "
               "sepsis clusters."),
