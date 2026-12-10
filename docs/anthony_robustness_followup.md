@@ -13,7 +13,8 @@ From the repository root, with no conflicting tracked changes:
 
 ```bash
 git fetch origin
-git switch --track origin/chatgpt/anthony-robustness
+git switch main
+git pull --ff-only
 python -m pytest -q tests/test_anthony_robustness.py
 
 python scripts/anthony_robustness.py --stage ari \
@@ -26,8 +27,7 @@ python scripts/anthony_robustness.py --stage density \
   --output-dir results/anthony_revision/density
 ```
 
-If the local branch already exists, use `git switch chatgpt/anthony-robustness`
-instead. Use a new empty output directory on retries. Each command also accepts
+The four analyses have already completed for the study cohorts. Do not rerun them merely to regenerate the figures. Use a new empty output directory if a scientific rerun is independently justified. Each command also accepts
 `--cohort stroke` or `--cohort sepsis` (use distinct output directories).
 Do not replace the original input files or archived analyses to make a check pass.
 HDBSCAN is the implementation in scikit-learn >=1.3. Run the clinical analyses
@@ -95,15 +95,36 @@ cluster assignment files.
 
 ## Completion checklist
 
-- [ ] Archive-only variability summary verified.
-- [ ] Exact primary refits match archived ARIs.
-- [ ] Preprocessing comparisons and baseline checks complete in both cohorts.
-- [ ] Density grid and eligible-candidate stability complete in both cohorts.
-- [ ] Review actual results for valid denominators, reproducibility and
-  scientific interpretation. Do not select findings by favorable direction.
+- [x] Archive-only variability summary verified.
+- [x] Exact primary refits match archived ARIs.
+- [x] Preprocessing comparisons and baseline checks complete in both cohorts.
+- [x] Density grid complete in both cohorts; no candidate met all criteria, so stability was not run.
+- [x] Review supplied aggregate outputs and report all configurations, including unsuccessful ones.
 - [ ] Revise manuscript and supplement with the findings and limitations.
 - [ ] Review coauthor feedback, ethics information and citation connections.
 
 The code and tests do not establish clinical results until the above local
 runs complete. No external validation or supervised prediction analysis
 is required for the current scope.
+
+## Regenerate the revised manuscript figures (no clustering refit)
+
+The integration branch adds scaling sensitivity to Figure 5 and the additional
+robustness checks to Figure 1. The existing aggregate results are sufficient.
+Keep the original results under `results/anthony_revision` (or supply their
+actual directory with `--anthony-dir`). Do not commit patient data or clinical
+aggregate output files to this public repository.
+
+```bash
+python -m pytest -q
+python scripts/regenerate_all_figures_checked.py --only 1 5 \
+  --anthony-dir results/anthony_revision \
+  --outdir results/figures_v8620 --dpi 600
+```
+
+The checked wrapper verifies the original study inputs, records fingerprints of
+the preprocessing CSV and manifest, and produces PNG and vector PDF files for
+the requested figures. Review the rendered figures and compare the plotted ARIs
+to Supplementary Table S19 before replacing the manuscript artwork. The old
+Figure 5 representation-sensitivity panel is replaced by scaling sensitivity;
+representation comparisons remain in the manuscript and supplement.

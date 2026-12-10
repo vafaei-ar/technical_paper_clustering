@@ -2,13 +2,17 @@
 Figure 5 -- Robustness differs across clustering specifications.
 
 Panel A: silhouette and full-refit ARI across k.
-Panel B: raw-feature vs PCA representation.
+Panel B: sensitivity to scaling.
 Panel C: balanced-block weighting.
 Panel D: WBC redundancy sensitivity in sepsis.
 """
 from __future__ import annotations
 
 import os
+from pathlib import Path
+import csv
+import math
+import json
 
 import numpy as np
 
@@ -176,6 +180,49 @@ def panel_a(fig, ax):
         lx += 2.55
 
 
+
+def scaling_items():
+    """Read actual preprocessing sensitivity output; fail if absent or mismatched."""
+    path = Path(os.environ.get(
+        "CLUSTRO_PREPROCESSING_CSV",
+        str(Path(__file__).resolve().parents[1] / "results/anthony_revision/preprocessing/preprocessing_sensitivity.csv"),
+    ))
+    manifest = json.loads(path.with_name("manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("stage") != "preprocessing" or manifest.get("reference_seed") != 11:
+        raise ValueError("Unexpected preprocessing manifest")
+    expected = {"stroke": (9835, 14, 0.158480), "sepsis": (15842, 25, 0.169597)}
+    for cohort in expected:
+        if manifest.get("cohorts", {}).get(cohort, {}).get("baseline_verified") is not True:
+            raise ValueError(f"Unverified primary baseline: {cohort}")
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    values = {}
+    for row in rows:
+        key = (row["cohort"], row["variant"])
+        if key in values:
+            raise ValueError(f"Duplicate preprocessing result: {key}")
+        value = float(row["ari_vs_primary"])
+        if not math.isfinite(value) or not -1 <= value <= 1:
+            raise ValueError(f"Invalid ARI: {key}")
+        values[key] = value
+        if key[1] == "baseline":
+            n, pcs, sil = expected[key[0]]
+            sizes = json.loads(row["cluster_sizes"])
+            if sum(sizes) != n or int(row["pca_components"]) != pcs or not math.isclose(
+                float(row["silhouette_own_geometry"]), sil, abs_tol=0.000005
+            ):
+                raise ValueError(f"Baseline does not match study: {key[0]}")
+    for cohort in ("stroke", "sepsis"):
+        if values.get((cohort, "baseline")) != 1.0:
+            raise ValueError(f"Missing or invalid primary baseline for {cohort}")
+    return [
+        (label, values[(cohort, variant)], color)
+        for variant, desc in (("standard_scaling", "Standard"), ("no_scaling", "None"))
+        for cohort, color in (("stroke", BLUE), ("sepsis", ORANGE))
+        for label in (f"{desc}: {cohort}",)
+    ]
+
+
 def build(outdir="."):
     use_style()
     fig, ax = canvas(W, H)
@@ -187,13 +234,11 @@ def build(outdir="."):
     panel_b_x, panel_b_y = TEXT_POS["panel_b_origin"]
     _bar_panel(
         fig, ax, panel_b_x, panel_b_y, HALF, 4.60,
-        "B", "Representation sensitivity",
-        "Raw features vs. PCA give near-identical solutions",
-        "ARI vs. primary PCA $k$ = 3 solution",
-        [("Stroke", D.ARI_RAW_VS_PCA["Stroke"], BLUE),
-         ("Sepsis", D.ARI_RAW_VS_PCA["Sepsis"], ORANGE)],
-        note=("Minimal effect of representation",
-              "Raw features give nearly identical assignments in both cohorts."),
+        "B", "Scaling sensitivity",
+        "Standard scaling or no scaling changes assignments",
+        "ARI vs. primary robust-scaled solution",
+        scaling_items(),
+        ylabel_w=2.15,
     )
 
     panel_c_x, panel_c_y = TEXT_POS["panel_c_origin"]
@@ -215,7 +260,7 @@ def build(outdir="."):
         "D", "WBC redundancy sensitivity in sepsis",
         "Sepsis is sensitive to WBC feature coding",
         "ARI vs. primary sepsis solution ($k$ = 3)",
-        [(k, v, ORANGE) for k, v in D.ARI_WBC_REDUNDANCY.items()],
+        [(k.replace("WBC ", ""), v, ORANGE) for k, v in D.ARI_WBC_REDUNDANCY.items()],
         note=("Sepsis depends on WBC specification",
               "Dropping WBC counts or percentages substantially changes the "
               "sepsis clusters."),

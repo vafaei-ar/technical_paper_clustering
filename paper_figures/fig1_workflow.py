@@ -175,7 +175,7 @@ def panel_a(fig, ax):
         ico_people(ax, x + 0.46, yy + chip_h / 2, 0.27, col)
         txt(ax, x + 0.76, yy + 0.33, name, size=TEXT_SIZE["cohort_name"],
             weight="bold", color=col, z=5)
-        txt(ax, x + 0.76, yy + 0.60, f"(n = {nn:,})", size=TEXT_SIZE["cohort_n"],
+        txt(ax, x + 0.76, yy + 0.60, f"n = {nn:,}", size=TEXT_SIZE["cohort_n"],
             color=col, z=5)
         yy += chip_h + g
     txt(ax, x + cw / 2, yy + 0.12, "Real-world", size=TEXT_SIZE["cohort_note"],
@@ -185,14 +185,14 @@ def panel_a(fig, ax):
 
     # ---- 2. preprocessing
     x = xs[1]
-    yy = _card_header(ax, x, cy, cw, 2, "Preprocessing and feature prep", tw)
+    yy = _card_header(ax, x, cy, cw, 2, "Data preparation", tw)
     rows(x, yy + 0.10, [(ico_db, "Cleaning and harmonization"),
                         (ico_gear, "Feature engineering"),
-                        (ico_doc, "Standardization, missing data")])
+                        (ico_doc, "Scaling and missing data")])
 
     # ---- 3. candidate model grid
     x = xs[2]
-    yy = _card_header(ax, x, cy, cw, 3, "Candidate model grid", tw) + 0.04
+    yy = _card_header(ax, x, cy, cw, 3, "Primary model grid", tw) + 0.04
     minis = [
         ("Raw / PCA", "(2 spaces)",
          lambda a_, cx, cyy, s_: ico_scatter(a_, cx, cyy, s_, BLUE, 16, 3, 0.42)),
@@ -216,7 +216,7 @@ def panel_a(fig, ax):
 
     # ---- 4. initial candidate screening
     x = xs[3]
-    yy = _card_header(ax, x, cy, cw, 4, "Candidate screening", tw)
+    yy = _card_header(ax, x, cy, cw, 4, "Primary screening", tw)
     rows(x, yy + 0.10, [
         (ico_bars, "Separation and internal validity"),
         (ico_people, "Minimum cluster size (1% and n >= 30)"),
@@ -227,7 +227,7 @@ def panel_a(fig, ax):
     # ---- 5. repeated full-pipeline refit for the shortlist
     x = xs[4]
     yy = _card_header(ax, x, cy, cw, 5, "Full-refit stability", tw)
-    t1 = "80% subsamples; refit all preprocessing"
+    t1 = "80% samples; refit analysis preprocessing"
     t2 = "50 repeated subsamples"
     ssize = TEXT_SIZE["subsample_text"]
     h1 = text_height(t1, cw - 0.36, ssize, 1.3)
@@ -251,8 +251,9 @@ def panel_a(fig, ax):
     rows(x, yy + 0.10, [
         (ico_curve, "Gaussian-copula reference"),
         (ico_people, "Representation / cluster count"),
-        (ico_scale, "Balanced feature blocks"),
-        (ico_gear, "Redundant features"),
+        (ico_scale, "Weighting and redundancy"),
+        (ico_gear, "Preprocessing sensitivity"),
+        (ico_check_circle, "DBSCAN / HDBSCAN"),
     ], icon_color="#3C6E9F")
 
     # ---- 7. interpretation and outputs
