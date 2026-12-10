@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import csv
 import math
+import json
 
 import numpy as np
 
@@ -186,6 +187,13 @@ def scaling_items():
         "CLUSTRO_PREPROCESSING_CSV",
         str(Path(__file__).resolve().parents[1] / "results/anthony_revision/preprocessing/preprocessing_sensitivity.csv"),
     ))
+    manifest = json.loads(path.with_name("manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("stage") != "preprocessing" or manifest.get("reference_seed") != 11:
+        raise ValueError("Unexpected preprocessing manifest")
+    expected = {"stroke": (9835, 14, 0.158480), "sepsis": (15842, 25, 0.169597)}
+    for cohort in expected:
+        if manifest.get("cohorts", {}).get(cohort, {}).get("baseline_verified") is not True:
+            raise ValueError(f"Unverified primary baseline: {cohort}")
     with path.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     values = {}
@@ -197,6 +205,13 @@ def scaling_items():
         if not math.isfinite(value) or not -1 <= value <= 1:
             raise ValueError(f"Invalid ARI: {key}")
         values[key] = value
+        if key[1] == "baseline":
+            n, pcs, sil = expected[key[0]]
+            sizes = json.loads(row["cluster_sizes"])
+            if sum(sizes) != n or int(row["pca_components"]) != pcs or not math.isclose(
+                float(row["silhouette_own_geometry"]), sil, abs_tol=0.000005
+            ):
+                raise ValueError(f"Baseline does not match study: {key[0]}")
     for cohort in ("stroke", "sepsis"):
         if values.get((cohort, "baseline")) != 1.0:
             raise ValueError(f"Missing or invalid primary baseline for {cohort}")
