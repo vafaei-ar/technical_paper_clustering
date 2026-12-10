@@ -175,7 +175,7 @@ def panel_a(fig, ax):
         ico_people(ax, x + 0.46, yy + chip_h / 2, 0.27, col)
         txt(ax, x + 0.76, yy + 0.33, name, size=TEXT_SIZE["cohort_name"],
             weight="bold", color=col, z=5)
-        txt(ax, x + 0.76, yy + 0.60, f"(n = {nn:,})", size=TEXT_SIZE["cohort_n"],
+        txt(ax, x + 0.76, yy + 0.60, f"n = {nn:,}", size=TEXT_SIZE["cohort_n"],
             color=col, z=5)
         yy += chip_h + g
     txt(ax, x + cw / 2, yy + 0.12, "Real-world", size=TEXT_SIZE["cohort_note"],
@@ -185,10 +185,10 @@ def panel_a(fig, ax):
 
     # ---- 2. preprocessing
     x = xs[1]
-    yy = _card_header(ax, x, cy, cw, 2, "Preprocessing and feature prep", tw)
+    yy = _card_header(ax, x, cy, cw, 2, "Data preparation", tw)
     rows(x, yy + 0.10, [(ico_db, "Cleaning and harmonization"),
                         (ico_gear, "Feature engineering"),
-                        (ico_doc, "Standardization, missing data")])
+                        (ico_doc, "Scaling and missing data")])
 
     # ---- 3. candidate model grid
     x = xs[2]
